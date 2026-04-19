@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node screenshot.js)",
+      "Bash(node serve.mjs)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/)",
+      "Bash(node screenshot.mjs http://localhost:3000 v1)",
+      "Bash(node screenshot.mjs http://localhost:3000 v2)",
+      "Bash(node screenshot-mobile.mjs http://localhost:3000)",
+      "Bash(node screenshot.mjs http://localhost:3000 rbtx-v1)",
+      "WebFetch(domain:rbtx.in)",
+      "WebFetch(domain:rbtx.com)",
+      "WebFetch(domain:www.google.com)",
+      "WebSearch"
+    ]
+  }
+}

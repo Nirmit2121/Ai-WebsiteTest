@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBTX — Automation made simple.</title>
+<meta name="description" content="The low-cost robotics marketplace. Browse, configure and test affordable automation — from cobots to linear modules — all in one place. A project by igus®.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.48/build/spline-viewer.js"></script>
+<style>
+  :root {
+    /* Brand palette — RBTX */
+    --purple: #6B2D8C;
+    --purple-deep: #4B1D66;
+    --purple-dark: #2E0F44;
+    --purple-ink: #1A0828;
+    --purple-tint: #F5F0F8;
+    --purple-line: rgba(107, 45, 140, 0.14);
+    --orange: #F47B20;
+    --orange-bright: #FF8E3C;
+    --orange-soft: #FFE8D4;
+
+    /* Surface system */
+    --bg: #FFFFFF;
+    --bg-soft: #FAF8FC;
+    --bg-mute: #F2EEF6;
+    --ink: #1A0828;
+    --ink-soft: #4E3B63;
+    --ink-mute: #8A7A9E;
+    --ink-faint: #C3B8D0;
+    --line: rgba(26, 8, 40, 0.08);
+    --line-strong: rgba(26, 8, 40, 0.18);
+
+    /* Dark surface tokens (used inside purple sections) */
+    --on-purple: #FFFFFF;
+    --on-purple-soft: rgba(255,255,255,0.78);
+    --on-purple-mute: rgba(255,255,255,0.55);
+    --on-purple-line: rgba(255,255,255,0.14);
+    --on-purple-line-strong: rgba(255,255,255,0.26);
+
+    --display: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --body: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    letter-spacing: -0.005em;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; border: none; background: none; cursor: pointer; color: inherit; }
+  img { max-width: 100%; display: block; }
+
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  .mono {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* ================= RBTX LOGO ================= */
+  .rbtx-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--purple);
+  }
+  .rbtx-logo .mark {
+    width: 26px; height: 26px;
+    flex: 0 0 26px;
+  }
+  .rbtx-logo .byline {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    color: var(--ink-mute);
+    margin-left: 2px;
+    position: relative;
+    top: 6px;
+  }
+  .rbtx-logo.on-dark { color: var(--on-purple); }
+  .rbtx-logo.on-dark .byline { color: var(--on-purple-mute); }
+  .rbtx-logo.on-dark .mark path,
+  .rbtx-logo.on-dark .mark circle { stroke: var(--on-purple); fill: var(--on-purple); }
+
+  /* ================= NAV ================= */
+  header.nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 16px 0;
+    background: rgba(255,255,255,0.78);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid var(--line);
+    transition: background 240ms var(--ease), border-color 240ms var(--ease);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  nav.primary {
+    display: flex;
+    gap: 34px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  nav.primary a {
+    position: relative;
+    transition: color 180ms var(--ease);
+  }
+  nav.primary a:hover { color: var(--purple); }
+  nav.primary a::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -6px;
+    height: 2px;
+    background: var(--orange);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 280ms var(--ease);
+  }
+  nav.primary a:hover::after { transform: scaleX(1); }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .lang {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    transition: background 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease), border-color 200ms var(--ease);
+  }
+  .btn-ghost {
+    border: 1.5px solid var(--line-strong);
+    color: var(--ink);
+  }
+  .btn-ghost:hover { border-color: var(--purple); color: var(--purple); }
+  .btn-solid {
+    background: var(--orange);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(244, 123, 32, 0.24);
+  }
+  .btn-solid:hover { background: var(--orange-bright); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(244,123,32,0.34); }
+  .btn-purple {
+    background: var(--purple);
+    color: #fff;
+  }
+  .btn-purple:hover { background: var(--purple-deep); transform: translateY(-1px); }
+  .btn-light {
+    background: #fff;
+    color: var(--purple);
+  }
+  .btn-light:hover { background: var(--orange-soft); color: var(--purple-deep); }
+  .btn-outline-light {
+    border: 1.5px solid var(--on-purple-line-strong);
+    color: var(--on-purple);
+  }
+  .btn-outline-light:hover { border-color: var(--on-purple); background: rgba(255,255,255,0.08); }
+  .btn .arrow {
+    display: inline-block;
+    transition: transform 240ms var(--ease);
+  }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  @media (max-width: 960px) {
+    nav.primary { display: none; }
+    .lang { display: none; }
+  }
+
+  /* ================= HERO ================= */
+  section.hero {
+    position: relative;
+    padding: 180px 0 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--on-purple);
+    background:
+      radial-gradient(ellipse 80% 60% at 90% 20%, rgba(244, 123, 32, 0.22) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 10% 90%, rgba(155, 85, 190, 0.35) 0%, transparent 55%),
+      linear-gradient(140deg, var(--purple-deep) 0%, var(--purple) 45%, var(--purple-dark) 100%);
+  }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, #000 40%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* 3D animated scene behind hero text */
+  .hero-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .hero-scene spline-viewer {
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0.85;
+    mix-blend-mode: screen;
+  }
+  /* Fade the scene into the hero gradient on the left where text lives,
+     keeping the right side expressive and animated. */
+  .hero-scene::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgba(46,15,68,0.55) 0%, rgba(46,15,68,0.15) 30%, rgba(46,15,68,0) 55%),
+      linear-gradient(180deg, rgba(46,15,68,0) 50%, rgba(46,15,68,0.55) 100%);
+    pointer-events: none;
+  }
+  @media (max-width: 1040px) {
+    .hero-scene spline-viewer { opacity: 0.55; }
+    .hero-scene::after {
+      background:
+        linear-gradient(180deg, rgba(46,15,68,0.55) 0%, rgba(46,15,68,0.15) 45%, rgba(46,15,68,0.75) 100%);
+    }
+  }
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 32px;
+    padding-bottom: 120px;
+    max-width: 760px;
+  }
+  .hero-left { display: flex; flex-direction: column; gap: 48px; width: 100%; }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--on-purple-soft);
+    margin-bottom: 8px;
+  }
+  .hero-meta .mono { color: var(--on-purple); }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 8px var(--orange);
+  }
+
+  .hero-title {
+    font-family: var(--display);
+    font-size: clamp(40px, 5.4vw, 76px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+    color: var(--on-purple);
+    max-width: 720px;
+  }
+  .hero-title em {
+    font-style: normal;
+    font-weight: 300;
+    color: var(--on-purple-soft);
+    position: relative;
+  }
+  .hero-title .accent {
+    font-style: normal;
+    color: var(--orange);
+    font-weight: 700;
+  }
+  .hero-title .period {
+    color: var(--orange);
+  }
+
+  .hero-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    align-items: flex-start;
+    margin-top: 16px;
+  }
+  .hero-sub {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--on-purple-soft);
+    max-width: 480px;
+    font-weight: 400;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Right side — product tile mosaic */
+  .hero-mosaic {
+    position: absolute;
+    inset: 20px 0 40px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .tile {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--on-purple-line);
+    background: linear-gradient(160deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+    backdrop-filter: blur(8px);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 500ms var(--ease), border-color 260ms var(--ease);
+  }
+  .tile:hover { transform: translateY(-4px); border-color: var(--on-purple-line-strong); }
+  .tile-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-purple-mute);
+  }
+  .tile-title {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--on-purple);
+    line-height: 1.1;
+  }
+  .tile-meta {
+    font-size: 12px;
+    color: var(--on-purple-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 500;
+  }
+  .tile-price {
+    color: var(--orange);
+    font-weight: 700;
+  }
+  .tile.tile-1 { grid-column: 1; grid-row: 1 / span 2; }
+  .tile.tile-2 { grid-column: 2; grid-row: 1; }
+  .tile.tile-3 { grid-column: 2; grid-row: 2; }
+  .tile.tile-4 { grid-column: 1 / span 2; grid-row: 3; background: linear-gradient(110deg, rgba(244,123,32,0.22) 0%, rgba(244,123,32,0.08) 100%); border-color: rgba(244, 123, 32, 0.34); }
+
+  .tile-figure {
+    flex: 1;
+    margin: 10px 0 12px;
+    border-radius: 8px;
+    background:
+      radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.12) 0%, transparent 60%),
+      linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.25) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .tile-figure svg { width: 100%; height: 100%; }
+
+  @media (max-width: 1040px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-right { min-height: 520px; margin-top: 40px; }
+  }
+  @media (max-width: 720px) {
+    .hero-bottom { grid-template-columns: 1fr; }
+    .hero-mosaic { position: relative; inset: auto; }
+    .tile.tile-1 { grid-row: 1; }
+    .tile.tile-4 { grid-row: 3; }
+  }
+
+  /* ================= TICKER ================= */
+  .ticker {
+    border-top: 1px solid var(--on-purple-line);
+    padding: 20px 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 3;
+    background: var(--purple-dark);
+    color: var(--on-purple);
+  }
+  .ticker-track {
+    display: flex;
+    gap: 56px;
+    animation: ticker 42s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-track span {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--on-purple-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 500;
+  }
+  .ticker-track span::after {
+    content: "";
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--orange);
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ================= SECTION HEAD ================= */
+  .section-head {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 48px;
+    align-items: end;
+    margin-bottom: 56px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 28px; height: 2px; background: var(--orange);
+  }
+  .section-title {
+    font-family: var(--display);
+    font-size: clamp(36px, 5vw, 68px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .section-title .accent { color: var(--orange); font-weight: 700; }
+  .section-title em {
+    font-style: normal;
+    font-weight: 300;
+    color: var(--ink-soft);
+  }
+  .section-note {
+    font-size: 16px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    max-width: 420px;
+  }
+
+  /* ================= PRICING ================= */
+  section.pricing {
+    padding: 140px 0;
+    background:
+      radial-gradient(ellipse 60% 45% at 92% 8%, rgba(244, 123, 32, 0.09) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 55% at 5% 95%, rgba(107, 45, 140, 0.12) 0%, transparent 60%),
+      var(--bg-soft);
+    position: relative;
+    overflow: hidden;
+  }
+  section.pricing::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, var(--purple) 40%, var(--orange) 60%, transparent 100%);
+    border-radius: 2px;
+    opacity: 0.4;
+  }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .price-card {
+    position: relative;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    transition: transform 500ms var(--ease), border-color 260ms var(--ease), box-shadow 400ms var(--ease);
+    min-height: 240px;
+  }
+  .price-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--purple);
+    box-shadow: 0 24px 48px -20px rgba(107, 45, 140, 0.18);
+  }
+  .price-card .tile-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 600;
+  }
+  .price-card .tile-title {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-top: 10px;
+  }
+  .price-card .tile-figure {
+    flex: 1;
+    margin: 4px 0;
+    border-radius: 10px;
+    background:
+      radial-gradient(ellipse at 30% 30%, rgba(107, 45, 140, 0.12) 0%, transparent 60%),
+      linear-gradient(135deg, var(--purple-tint) 0%, #E9DFF1 100%);
+    position: relative;
+    overflow: hidden;
+    min-height: 180px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .price-card .tile-figure svg {
+    width: 55%; max-width: 180px;
+    filter: drop-shadow(0 14px 24px rgba(107, 45, 140, 0.22));
+  }
+  .price-card .tile-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .price-card .tile-price {
+    color: var(--purple);
+    font-weight: 700;
+    font-family: var(--display);
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+  .price-card.price-feature {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    background: linear-gradient(160deg, var(--purple) 0%, var(--purple-deep) 100%);
+    color: var(--on-purple);
+    border-color: transparent;
+  }
+  .price-card.price-feature .tile-label { color: var(--on-purple-mute); }
+  .price-card.price-feature .tile-title { color: var(--on-purple); font-size: 28px; }
+  .price-card.price-feature .tile-figure {
+    background: linear-gradient(160deg, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.18) 100%);
+    min-height: 240px;
+  }
+  .price-card.price-feature .tile-figure svg { filter: drop-shadow(0 18px 28px rgba(0,0,0,0.35)); }
+  .price-card.price-feature .tile-meta {
+    color: var(--on-purple-soft);
+    border-top-color: var(--on-purple-line);
+  }
+  .price-card.price-feature .tile-price { color: var(--orange); font-size: 22px; }
+  .price-card.price-cta {
+    grid-column: 2 / span 2;
+    grid-row: 2;
+    background: linear-gradient(110deg, rgba(244,123,32,0.16) 0%, rgba(244,123,32,0.04) 100%);
+    border-color: rgba(244, 123, 32, 0.28);
+    flex-direction: row;
+    align-items: center;
+    min-height: auto;
+    padding: 28px 32px;
+  }
+  .price-card.price-cta .tile-label { color: var(--orange); }
+  .price-card.price-cta .tile-title { margin-top: 4px; font-size: 22px; }
+  .price-card.price-cta .tile-price {
+    color: var(--orange);
+    font-size: 22px;
+    white-space: nowrap;
+  }
+  @media (max-width: 960px) {
+    .pricing-grid { grid-template-columns: 1fr 1fr; }
+    .price-card.price-feature { grid-column: 1 / span 2; grid-row: auto; }
+    .price-card.price-cta { grid-column: 1 / span 2; grid-row: auto; flex-direction: column; align-items: flex-start; gap: 16px; }
+  }
+  @media (max-width: 560px) {
+    .pricing-grid { grid-template-columns: 1fr; }
+    .price-card.price-feature,
+    .price-card.price-cta { grid-column: 1; }
+  }
+
+  /* ================= SOLUTIONS ================= */
+  section.solutions {
+    padding: 140px 0;
+    background:
+      radial-gradient(ellipse 40% 50% at 100% 20%, rgba(107, 45, 140, 0.06) 0%, transparent 55%),
+      var(--bg);
+    position: relative;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .card {
+    position: relative;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 260ms var(--ease), transform 400ms var(--ease), box-shadow 400ms var(--ease);
+    overflow: hidden;
+  }
+  .card:hover {
+    border-color: var(--purple);
+    transform: translateY(-4px);
+    box-shadow: 0 24px 48px -20px rgba(107, 45, 140, 0.22);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .card-index {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-mute);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .card-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--purple);
+    padding: 5px 11px;
+    background: var(--purple-tint);
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .card-status .pulse {
+    width: 6px; height: 6px;
+    background: var(--orange);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--orange);
+  }
+  .card-media {
+    flex: 1;
+    margin: 0 -28px 24px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--purple-tint) 0%, #E9DFF1 100%);
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(244,123,32,0.14) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(107,45,140,0.14) 0%, transparent 40%);
+    pointer-events: none;
+  }
+  .card-media svg {
+    width: 65%;
+    max-width: 220px;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 16px 28px rgba(107, 45, 140, 0.28));
+    transition: transform 600ms var(--ease);
+  }
+  .card:hover .card-media svg { transform: scale(1.06) rotate(-2deg); }
+
+  .card-title {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+  .card-desc {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--purple);
+    font-weight: 600;
+  }
+  .card-foot .arrow {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--purple-tint);
+    color: var(--purple);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 240ms var(--ease), transform 240ms var(--ease), color 240ms var(--ease);
+    font-family: var(--display);
+    font-size: 15px;
+  }
+  .card:hover .card-foot .arrow {
+    background: var(--orange); color: #fff;
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 900px) {
+    .product-grid { grid-template-columns: 1fr; }
+    .section-head { grid-template-columns: 1fr; }
+  }
+
+  /* ================= FEATURES ================= */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--purple-tint);
+    margin-top: 80px;
+    border: 1px solid var(--purple-line);
+  }
+  .feat {
+    padding: 40px 28px;
+    border-right: 1px solid var(--purple-line);
+    position: relative;
+    transition: background 260ms var(--ease);
+  }
+  .feat:hover { background: rgba(255,255,255,0.6); }
+  .feat:last-child { border-right: none; }
+  .feat::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--purple) 0%, var(--orange) 100%);
+    opacity: 0;
+    transition: opacity 260ms var(--ease);
+  }
+  .feat:hover::before { opacity: 1; }
+  .feat-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--orange);
+    letter-spacing: 0.12em;
+    margin-bottom: 24px;
+    font-weight: 700;
+  }
+  .feat-title {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+  .feat-desc {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  @media (max-width: 900px) {
+    .features { grid-template-columns: 1fr 1fr; }
+    .feat:nth-child(2) { border-right: none; }
+    .feat:nth-child(1), .feat:nth-child(2) { border-bottom: 1px solid var(--purple-line); }
+  }
+
+  /* ================= MARKETPLACE / PRODUCTS ================= */
+  section.marketplace {
+    padding: 140px 0;
+    background:
+      radial-gradient(ellipse 55% 45% at 0% 0%, rgba(107, 45, 140, 0.14) 0%, transparent 55%),
+      radial-gradient(ellipse 55% 45% at 100% 100%, rgba(244, 123, 32, 0.10) 0%, transparent 55%),
+      var(--purple-tint);
+    position: relative;
+    overflow: hidden;
+  }
+  section.marketplace::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(107, 45, 140, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(107, 45, 140, 0.035) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 100%);
+    pointer-events: none;
+  }
+  section.marketplace > .container { position: relative; z-index: 1; }
+  .market-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+  .market-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 240ms var(--ease);
+  }
+  .market-chip:hover { border-color: var(--purple); color: var(--purple); }
+  .market-chip.is-active {
+    background: linear-gradient(135deg, var(--purple) 0%, var(--purple-deep) 100%);
+    color: var(--on-purple);
+    border-color: var(--purple-deep);
+    box-shadow: 0 8px 18px -8px rgba(107, 45, 140, 0.55);
+  }
+  .market-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .product {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 260ms var(--ease), transform 400ms var(--ease), box-shadow 400ms var(--ease);
+  }
+  .product:hover {
+    border-color: var(--purple);
+    transform: translateY(-4px);
+    box-shadow: 0 24px 48px -22px rgba(107, 45, 140, 0.22);
+  }
+  .product-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(160deg, var(--purple-tint) 0%, #E9DFF1 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .product-media::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 25% 25%, rgba(244,123,32,0.12) 0%, transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(107,45,140,0.14) 0%, transparent 45%);
+    pointer-events: none;
+  }
+  .product-media svg {
+    width: 58%;
+    max-width: 200px;
+    filter: drop-shadow(0 14px 26px rgba(107, 45, 140, 0.28));
+    position: relative; z-index: 1;
+    transition: transform 500ms var(--ease);
+  }
+  .product-media img {
+    position: relative;
+    z-index: 1;
+    width: 78%;
+    max-width: 260px;
+    height: 78%;
+    max-height: 240px;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 30px rgba(26, 8, 40, 0.25));
+    transition: transform 500ms var(--ease);
+  }
+  .product:hover .product-media svg,
+  .product:hover .product-media img { transform: scale(1.06) rotate(-1deg); }
+  .product-brand-logo {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    max-width: 72px;
+    max-height: 22px;
+    opacity: 0.75;
+    z-index: 2;
+    object-fit: contain;
+  }
+  .product-tag {
+    position: absolute;
+    top: 14px; left: 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.9);
+    color: var(--purple);
+    font-weight: 700;
+    z-index: 2;
+    backdrop-filter: blur(6px);
+  }
+  .product-stock {
+    position: absolute;
+    top: 14px; right: 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(46, 15, 68, 0.78);
+    color: #fff;
+    font-weight: 600;
+    z-index: 2;
+    backdrop-filter: blur(6px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .product-stock .pulse {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: #4ADE80;
+    box-shadow: 0 0 6px #4ADE80;
+  }
+  .product-body {
+    padding: 22px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+  .product-brand {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 600;
+  }
+  .product-title {
+    font-family: var(--display);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.018em;
+    color: var(--ink);
+  }
+  .product-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .spec {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: var(--bg-mute);
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .product-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .product-price {
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--purple);
+    letter-spacing: -0.01em;
+  }
+  .product-price .from {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .product-cta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--purple);
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 220ms var(--ease), transform 220ms var(--ease);
+  }
+  .product-cta .arrow {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--purple-tint);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    transition: background 220ms var(--ease), color 220ms var(--ease), transform 220ms var(--ease);
+  }
+  .product:hover .product-cta .arrow {
+    background: var(--orange);
+    color: #fff;
+    transform: translateX(3px);
+  }
+  .market-footnote {
+    margin-top: 48px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    text-align: center;
+    font-weight: 600;
+  }
+  .market-footnote a {
+    color: var(--purple);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 980px) {
+    .market-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .market-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ================= SHOWCASE ================= */
+  section.showcase {
+    padding: 140px 0;
+    background: var(--bg);
+  }
+  .showcase-tile {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    min-height: 560px;
+    padding: 56px;
+    color: var(--on-purple);
+    background:
+      radial-gradient(ellipse 60% 80% at 100% 0%, rgba(244, 123, 32, 0.28) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 80% at 0% 100%, rgba(155, 85, 190, 0.38) 0%, transparent 55%),
+      linear-gradient(135deg, var(--purple-deep) 0%, var(--purple-dark) 100%);
+    display: flex;
+    align-items: flex-end;
+  }
+  .showcase-tile::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 80% at 30% 50%, #000 30%, transparent 100%);
+    pointer-events: none;
+  }
+  .showcase-inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 48px;
+    align-items: end;
+    width: 100%;
+  }
+  .showcase-title {
+    font-family: var(--display);
+    font-size: clamp(36px, 5vw, 68px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    max-width: 620px;
+  }
+  .showcase-title em {
+    font-style: normal;
+    font-weight: 300;
+    color: var(--on-purple-soft);
+  }
+  .showcase-title .accent { color: var(--orange); }
+  .showcase-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+  .stat-num {
+    font-family: var(--display);
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: var(--on-purple);
+    margin-bottom: 6px;
+  }
+  .stat-num .accent { color: var(--orange); }
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--on-purple-mute);
+    font-weight: 500;
+  }
+  .showcase-tile .card-status {
+    background: rgba(255,255,255,0.12);
+    color: var(--on-purple);
+    margin-bottom: 24px;
+    backdrop-filter: blur(8px);
+  }
+  .shot-label {
+    position: absolute;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--on-purple-soft);
+    background: rgba(46, 15, 68, 0.55);
+    border: 1px solid var(--on-purple-line-strong);
+    padding: 6px 12px;
+    border-radius: 999px;
+    backdrop-filter: blur(12px);
+    font-weight: 500;
+  }
+  .shot-label.top-right { top: 24px; right: 24px; }
+  .shot-label.bot-left { bottom: 24px; left: 24px; }
+
+  @media (max-width: 900px) {
+    .showcase-inner { grid-template-columns: 1fr; }
+    .showcase-tile { padding: 36px; }
+  }
+
+  /* ================= RBTXPERT ================= */
+  section.expert {
+    padding: 140px 0;
+    background:
+      radial-gradient(ellipse 55% 40% at 85% 15%, rgba(244, 123, 32, 0.22) 0%, transparent 55%),
+      radial-gradient(ellipse 45% 60% at 5% 85%, rgba(155, 85, 190, 0.35) 0%, transparent 55%),
+      linear-gradient(140deg, var(--purple-deep) 0%, var(--purple) 55%, var(--purple-dark) 100%);
+    color: var(--on-purple);
+    position: relative;
+    overflow: hidden;
+  }
+  section.expert::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 70% 75% at 50% 50%, #000 35%, transparent 100%);
+    pointer-events: none;
+  }
+  section.expert > .container { position: relative; z-index: 1; }
+  section.expert .expert-title { color: var(--on-purple); }
+  section.expert .expert-title em { color: var(--on-purple-soft); }
+  section.expert .expert-sub { color: var(--on-purple-soft); }
+  section.expert .eyebrow { color: var(--on-purple); }
+  section.expert .eyebrow::before { background: var(--orange); }
+  section.expert .btn-purple {
+    background: #fff;
+    color: var(--purple-deep);
+  }
+  section.expert .btn-purple:hover { background: var(--orange-soft); color: var(--purple-dark); }
+  section.expert .btn-ghost {
+    border-color: var(--on-purple-line-strong);
+    color: var(--on-purple);
+  }
+  section.expert .btn-ghost:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+    background: rgba(244, 123, 32, 0.08);
+  }
+  section.expert .expert-orb {
+    box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  section.expert .expert-orb::after {
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .expert-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .expert-visual {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .expert-card {
+    position: absolute;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 16px 40px -16px rgba(26, 8, 40, 0.2);
+    min-width: 220px;
+    z-index: 2;
+  }
+  .expert-card .ec-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .expert-card .ec-text {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .expert-card .ec-meta {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-mute);
+  }
+  .expert-card .ec-chip {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 600;
+  }
+  .expert-card.c1 { top: 8%; left: 0; transform: rotate(-3deg); }
+  .expert-card.c2 { top: 42%; right: 2%; transform: rotate(2deg); }
+  .expert-card.c3 { bottom: 8%; left: 10%; transform: rotate(-1deg); }
+  .expert-orb {
+    width: 62%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255,255,255,0.4) 0%, transparent 30%),
+      radial-gradient(circle at 70% 70%, var(--orange) 0%, transparent 50%),
+      linear-gradient(135deg, var(--purple) 0%, var(--purple-deep) 60%, var(--purple-dark) 100%);
+    box-shadow: 0 40px 100px -30px rgba(107, 45, 140, 0.6);
+    position: relative;
+    z-index: 1;
+  }
+  .expert-orb::after {
+    content: "";
+    position: absolute;
+    inset: -12%;
+    border: 1px dashed var(--purple-line);
+    border-radius: 50%;
+    z-index: 0;
+  }
+
+  .expert-title {
+    font-family: var(--display);
+    font-size: clamp(40px, 5vw, 68px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin-bottom: 24px;
+    color: var(--ink);
+  }
+  .expert-title em {
+    font-style: normal;
+    font-weight: 300;
+    color: var(--ink-soft);
+  }
+  .expert-title .accent { color: var(--orange); }
+  .expert-sub {
+    font-size: 17px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    max-width: 480px;
+    margin-bottom: 32px;
+  }
+  .expert-bullets {
+    list-style: none;
+    margin-bottom: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .expert-bullets li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--on-purple);
+    line-height: 1.5;
+  }
+  .expert-bullets li::before {
+    content: "";
+    flex: 0 0 18px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--orange);
+    margin-top: 3px;
+    position: relative;
+    background-image: linear-gradient(135deg, var(--orange) 0%, var(--orange-bright) 100%);
+    box-shadow: 0 0 0 4px rgba(244, 123, 32, 0.25);
+  }
+
+  @media (max-width: 900px) {
+    .expert-grid { grid-template-columns: 1fr; gap: 48px; }
+    .expert-visual { max-width: 420px; margin: 0 auto; }
+  }
+
+  /* ================= WORDMARK ================= */
+  .wordmark {
+    padding: 80px 0 40px;
+    text-align: center;
+    overflow: hidden;
+    background: var(--bg);
+    position: relative;
+  }
+  .wordmark-text {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(120px, 26vw, 380px);
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+    background: linear-gradient(180deg, var(--purple) 0%, var(--purple-deep) 60%, var(--purple-dark) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+    position: relative;
+  }
+  .wordmark-sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-top: -6px;
+    font-weight: 500;
+  }
+  .wordmark-sub span { color: var(--orange); }
+
+  /* ================= FOOTER ================= */
+  footer.foot {
+    background: var(--purple-dark);
+    color: var(--on-purple);
+    padding: 100px 0 32px;
+  }
+  .foot-top {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(4, 1fr);
+    gap: 48px;
+    margin-bottom: 80px;
+  }
+  .foot-brand {
+    max-width: 320px;
+  }
+  .foot-brand .rbtx-logo {
+    margin-bottom: 20px;
+  }
+  .foot-brand p {
+    font-size: 14px;
+    color: var(--on-purple-soft);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  .foot-cta {
+    padding: 14px 18px;
+    border-radius: 999px;
+    background: var(--orange);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 200ms var(--ease), transform 200ms var(--ease);
+  }
+  .foot-cta:hover { background: var(--orange-bright); transform: translateY(-1px); }
+
+  .foot-col h4 {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+  .foot-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .foot-col a {
+    font-size: 14px;
+    color: var(--on-purple-soft);
+    transition: color 200ms var(--ease);
+  }
+  .foot-col a:hover { color: var(--on-purple); }
+  .foot-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 28px;
+    border-top: 1px solid var(--on-purple-line);
+    font-size: 12px;
+    color: var(--on-purple-mute);
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+  }
+  .foot-bottom a { color: var(--on-purple-mute); }
+  .foot-bottom a:hover { color: var(--on-purple); }
+
+  @media (max-width: 900px) {
+    .foot-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGO SVG TEMPLATE ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="rbtx-mark" viewBox="0 0 26 26">
+      <!-- network/node icon, white on purple -->
+      <circle cx="5" cy="13" r="2.4" fill="currentColor"/>
+      <circle cx="21" cy="5" r="2.4" fill="currentColor"/>
+      <circle cx="21" cy="21" r="2.4" fill="currentColor"/>
+      <path d="M7 12 L19 6 M7 14 L19 20 M21 7 L21 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="icon-cobot" viewBox="0 0 200 260">
+      <!-- Articulated cobot arm -->
+      <defs>
+        <linearGradient id="gc1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFFFFF"/>
+          <stop offset="1" stop-color="#E8DBF2"/>
+        </linearGradient>
+        <linearGradient id="gc2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#F47B20"/>
+          <stop offset="1" stop-color="#D95F0E"/>
+        </linearGradient>
+      </defs>
+      <rect x="60" y="220" width="80" height="30" rx="6" fill="#4B1D66"/>
+      <rect x="75" y="250" width="50" height="8" rx="2" fill="#2E0F44"/>
+      <rect x="88" y="120" width="24" height="110" rx="10" fill="url(#gc1)" stroke="#4B1D66" stroke-width="1.5"/>
+      <circle cx="100" cy="120" r="16" fill="url(#gc2)" stroke="#4B1D66" stroke-width="1.5"/>
+      <rect x="96" y="50" width="50" height="76" rx="10" fill="url(#gc1)" stroke="#4B1D66" stroke-width="1.5" transform="rotate(22 100 100)"/>
+      <circle cx="142" cy="60" r="14" fill="url(#gc2)" stroke="#4B1D66" stroke-width="1.5"/>
+      <rect x="135" y="30" width="22" height="42" rx="6" fill="url(#gc1)" stroke="#4B1D66" stroke-width="1.5"/>
+      <rect x="128" y="24" width="36" height="14" rx="4" fill="#6B2D8C"/>
+      <rect x="124" y="38" width="10" height="14" rx="2" fill="#1A0828"/>
+      <rect x="158" y="38" width="10" height="14" rx="2" fill="#1A0828"/>
+    </symbol>
+
+    <symbol id="icon-linear" viewBox="0 0 200 260">
+      <defs>
+        <linearGradient id="gl1" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#E8DBF2"/>
+          <stop offset="1" stop-color="#FFFFFF"/>
+        </linearGradient>
+      </defs>
+      <rect x="20" y="100" width="160" height="60" rx="6" fill="url(#gl1)" stroke="#4B1D66" stroke-width="1.5"/>
+      <rect x="30" y="120" width="140" height="20" rx="2" fill="#2E0F44"/>
+      <rect x="80" y="80" width="40" height="28" rx="4" fill="#F47B20" stroke="#4B1D66" stroke-width="1.5"/>
+      <rect x="90" y="60" width="20" height="24" rx="2" fill="#6B2D8C"/>
+      <rect x="88" y="40" width="24" height="24" rx="3" fill="#1A0828"/>
+      <circle cx="40" cy="185" r="10" fill="#4B1D66"/>
+      <circle cx="40" cy="185" r="4" fill="#F47B20"/>
+      <circle cx="160" cy="185" r="10" fill="#4B1D66"/>
+      <circle cx="160" cy="185" r="4" fill="#F47B20"/>
+      <rect x="50" y="180" width="100" height="10" rx="2" fill="#2E0F44"/>
+    </symbol>
+
+    <symbol id="icon-delta" viewBox="0 0 200 260">
+      <defs>
+        <linearGradient id="gd1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFFFFF"/>
+          <stop offset="1" stop-color="#E8DBF2"/>
+        </linearGradient>
+      </defs>
+      <!-- top frame triangle -->
+      <polygon points="30,40 170,40 100,110" fill="none" stroke="#4B1D66" stroke-width="2"/>
+      <circle cx="30" cy="40" r="8" fill="#6B2D8C"/>
+      <circle cx="170" cy="40" r="8" fill="#6B2D8C"/>
+      <circle cx="100" cy="110" r="8" fill="#6B2D8C"/>
+      <!-- three arms -->
+      <line x1="30" y1="40" x2="75" y2="180" stroke="#4B1D66" stroke-width="3"/>
+      <line x1="170" y1="40" x2="125" y2="180" stroke="#4B1D66" stroke-width="3"/>
+      <line x1="100" y1="110" x2="100" y2="180" stroke="#4B1D66" stroke-width="3"/>
+      <!-- moving platform -->
+      <ellipse cx="100" cy="188" rx="34" ry="10" fill="url(#gd1)" stroke="#4B1D66" stroke-width="1.5"/>
+      <rect x="93" y="196" width="14" height="16" rx="3" fill="#F47B20"/>
+      <!-- base dashed -->
+      <rect x="20" y="220" width="160" height="10" rx="3" fill="#2E0F44"/>
+    </symbol>
+
+    <symbol id="icon-gripper" viewBox="0 0 200 260">
+      <defs>
+        <linearGradient id="gg1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFFFFF"/>
+          <stop offset="1" stop-color="#E8DBF2"/>
+        </linearGradient>
+      </defs>
+      <!-- mount -->
+      <rect x="80" y="40" width="40" height="28" rx="4" fill="#6B2D8C"/>
+      <circle cx="100" cy="54" r="5" fill="#F47B20"/>
+      <!-- body -->
+      <rect x="62" y="68" width="76" height="62" rx="8" fill="url(#gg1)" stroke="#4B1D66" stroke-width="1.8"/>
+      <rect x="74" y="84" width="52" height="8" rx="2" fill="#2E0F44"/>
+      <rect x="78" y="100" width="44" height="6" rx="2" fill="#4B1D66"/>
+      <!-- fingers -->
+      <rect x="66" y="130" width="18" height="74" rx="4" fill="url(#gg1)" stroke="#4B1D66" stroke-width="1.8"/>
+      <rect x="116" y="130" width="18" height="74" rx="4" fill="url(#gg1)" stroke="#4B1D66" stroke-width="1.8"/>
+      <rect x="70" y="196" width="10" height="10" rx="1" fill="#F47B20"/>
+      <rect x="120" y="196" width="10" height="10" rx="1" fill="#F47B20"/>
+      <!-- workpiece -->
+      <rect x="88" y="206" width="24" height="24" rx="3" fill="#4B1D66"/>
+    </symbol>
+
+    <symbol id="icon-camera" viewBox="0 0 200 260">
+      <defs>
+        <linearGradient id="gcam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFFFFF"/>
+          <stop offset="1" stop-color="#E8DBF2"/>
+        </linearGradient>
+      </defs>
+      <!-- mount bracket -->
+      <rect x="94" y="30" width="12" height="34" rx="2" fill="#4B1D66"/>
+      <!-- camera body -->
+      <rect x="40" y="64" width="120" height="80" rx="12" fill="url(#gcam)" stroke="#4B1D66" stroke-width="2"/>
+      <rect x="52" y="78" width="40" height="14" rx="2" fill="#2E0F44"/>
+      <circle cx="120" cy="104" r="24" fill="#1A0828" stroke="#4B1D66" stroke-width="2"/>
+      <circle cx="120" cy="104" r="14" fill="#2E0F44"/>
+      <circle cx="120" cy="104" r="6" fill="#F47B20"/>
+      <!-- scan frustum -->
+      <polygon points="60,144 140,144 170,220 30,220" fill="rgba(244,123,32,0.12)" stroke="#F47B20" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <rect x="86" y="226" width="28" height="14" rx="3" fill="#4B1D66"/>
+    </symbol>
+
+    <symbol id="icon-cell" viewBox="0 0 200 260">
+      <defs>
+        <linearGradient id="gs1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFFFFF"/>
+          <stop offset="1" stop-color="#E8DBF2"/>
+        </linearGradient>
+      </defs>
+      <!-- workcell frame -->
+      <rect x="20" y="40" width="160" height="180" rx="8" fill="none" stroke="#4B1D66" stroke-width="2" stroke-dasharray="4 4"/>
+      <!-- floor -->
+      <rect x="30" y="190" width="140" height="24" rx="3" fill="#4B1D66"/>
+      <!-- conveyor belt -->
+      <rect x="24" y="170" width="152" height="22" rx="4" fill="url(#gs1)" stroke="#4B1D66" stroke-width="1.5"/>
+      <rect x="35" y="176" width="14" height="10" rx="1" fill="#F47B20"/>
+      <rect x="60" y="176" width="14" height="10" rx="1" fill="#F47B20"/>
+      <rect x="85" y="176" width="14" height="10" rx="1" fill="#F47B20"/>
+      <!-- mini arm -->
+      <rect x="90" y="110" width="20" height="60" rx="6" fill="url(#gs1)" stroke="#4B1D66" stroke-width="1.5"/>
+      <rect x="70" y="80" width="50" height="18" rx="6" fill="url(#gs1)" stroke="#4B1D66" stroke-width="1.5" transform="rotate(-20 95 90)"/>
+      <circle cx="100" cy="110" r="10" fill="#F47B20"/>
+      <circle cx="70" cy="80" r="8" fill="#6B2D8C"/>
+      <!-- vision sensor -->
+      <rect x="140" y="60" width="30" height="16" rx="3" fill="#1A0828"/>
+      <circle cx="155" cy="68" r="4" fill="#F47B20"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ================= NAV ================= -->
+<header class="nav">
+  <div class="container nav-inner">
+    <a href="#" class="rbtx-logo" aria-label="RBTX — by igus">
+      <svg class="mark" aria-hidden="true"><use href="#rbtx-mark"/></svg>
+      <span>RBTX<span class="byline">by igus®</span></span>
+    </a>
+    <nav class="primary">
+      <a href="#solutions">Solutions</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#marketplace">Marketplace</a>
+      <a href="#expert">RBTXpert</a>
+      <a href="#test-area">Test Area</a>
+    </nav>
+    <div class="nav-right">
+      <span class="lang">DE · EN</span>
+      <a href="#start" class="btn btn-solid">
+        Start building
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="hero-scene" aria-hidden="true">
+    <spline-viewer
+      url="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
+      loading-anim-type="none"
+      events-target="global"
+    ></spline-viewer>
+  </div>
+  <div class="container hero-grid">
+    <div class="hero-left">
+      <div>
+        <div class="hero-meta">
+          <span class="mono">/ 001 — MARKETPLACE</span>
+          <span class="dot"></span>
+          <span class="mono">Low-cost Robotics</span>
+        </div>
+        <h1 class="hero-title">
+          Automation,<br>
+          made <span class="accent">simple<span class="period">.</span></span>
+        </h1>
+      </div>
+
+      <div class="hero-bottom">
+        <p class="hero-sub">
+          The marketplace for affordable robotics — one place, one checkout.
+        </p>
+        <div class="hero-cta">
+          <a href="#marketplace" class="btn btn-solid">Browse marketplace <span class="arrow">→</span></a>
+          <a href="#expert" class="btn btn-outline-light">Talk to an expert</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ticker -->
+  <div class="ticker">
+    <div class="ticker-track">
+      <span>Cobots</span><span>Linear Robots</span><span>Delta Robots</span><span>Robolink Arms</span><span>Grippers</span><span>Vision</span><span>Controls</span><span>End-effectors</span><span>Safety</span><span>Integrators</span>
+      <span>Cobots</span><span>Linear Robots</span><span>Delta Robots</span><span>Robolink Arms</span><span>Grippers</span><span>Vision</span><span>Controls</span><span>End-effectors</span><span>Safety</span><span>Integrators</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Pricing · Transparent by default</div>
+        <h2 class="section-title">Every component,<br><span class="accent">every price.</span></h2>
+      </div>
+      <p class="section-note">Configure, compare and check out — no hidden line items. Here are a few starting points across the catalogue.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <article class="price-card price-feature">
+        <div>
+          <div class="tile-label">/ 01 · Cobot</div>
+          <div class="tile-title">ReBeL Cobot<br>6-axis</div>
+        </div>
+        <div class="tile-figure">
+          <svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMid meet"><use href="#icon-cobot"/></svg>
+        </div>
+        <div class="tile-meta">
+          <span>In stock · ships 5 d</span>
+          <span class="tile-price">€ 4 970</span>
+        </div>
+      </article>
+
+      <article class="price-card">
+        <div>
+          <div class="tile-label">/ 02 · Linear axis</div>
+          <div class="tile-title">drylin® module</div>
+        </div>
+        <div class="tile-meta">
+          <span>Configurable</span>
+          <span class="tile-price">from € 389</span>
+        </div>
+      </article>
+
+      <article class="price-card">
+        <div>
+          <div class="tile-label">/ 03 · Gripper</div>
+          <div class="tile-title">2-finger servo</div>
+        </div>
+        <div class="tile-meta">
+          <span>Compatible</span>
+          <span class="tile-price">€ 620</span>
+        </div>
+      </article>
+
+      <article class="price-card price-cta">
+        <div>
+          <div class="tile-label">/ Complete cell</div>
+          <div class="tile-title">Pick &amp; place, turn-key.</div>
+        </div>
+        <span class="tile-price">from € 9 980</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOLUTIONS ================= -->
+<section class="solutions" id="solutions">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Marketplace · Categories 01 → 03</div>
+        <h2 class="section-title">A full stack of<br>cost-effective <span class="accent">robotics.</span></h2>
+      </div>
+      <p class="section-note">Every component is tested, compatible and ready to ship. Mix-and-match parts, configure a complete cell, or buy a turnkey solution — all at transparent, no-surprise pricing.</p>
+    </div>
+
+    <div class="product-grid">
+      <!-- Card 1 -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-index">/ 01 — Cobots &amp; Arms</span>
+          <span class="card-status"><span class="pulse"></span>In stock</span>
+        </div>
+        <div class="card-media">
+          <svg viewBox="0 0 200 260"><use href="#icon-cobot"/></svg>
+        </div>
+        <h3 class="card-title">Lightweight cobots.</h3>
+        <p class="card-desc">Collaborative 4- and 6-axis arms with payloads from 2 to 8 kg. Teach by hand, deploy in an afternoon — from under €5 000.</p>
+        <div class="card-foot">
+          <span>Browse 40+ arms</span>
+          <span class="arrow">→</span>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-index">/ 02 — Linear Motion</span>
+          <span class="card-status"><span class="pulse"></span>Configurable</span>
+        </div>
+        <div class="card-media">
+          <svg viewBox="0 0 200 260"><use href="#icon-linear"/></svg>
+        </div>
+        <h3 class="card-title">Linear modules.</h3>
+        <p class="card-desc">Lubrication-free drylin® axes, multi-axis gantries and delta robots. Configure the stroke, pick the drive, check the price — live.</p>
+        <div class="card-foot">
+          <span>Configure an axis</span>
+          <span class="arrow">→</span>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="card">
+        <div class="card-head">
+          <span class="card-index">/ 03 — Complete Cells</span>
+          <span class="card-status"><span class="pulse"></span>Turnkey</span>
+        </div>
+        <div class="card-media">
+          <svg viewBox="0 0 200 260"><use href="#icon-cell"/></svg>
+        </div>
+        <h3 class="card-title">Solutions, delivered.</h3>
+        <p class="card-desc">Pre-engineered pick-&amp;-place, palletising and inspection cells. Validated in our test area, installed by an integrator near you.</p>
+        <div class="card-foot">
+          <span>Find your cell</span>
+          <span class="arrow">→</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- Features strip -->
+    <div class="features">
+      <div class="feat">
+        <div class="feat-num">01 / TRANSPARENT</div>
+        <div class="feat-title">Every price, upfront.</div>
+        <div class="feat-desc">No hidden line items. Every component shows its price, lead time and specs — before you even sign in.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-num">02 / ACCESSIBLE</div>
+        <div class="feat-title">Test before invest.</div>
+        <div class="feat-desc">Try any component on real hardware in our customer test area — free, before a single euro is committed.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-num">03 / RELIABLE</div>
+        <div class="feat-title">400+ vetted parts.</div>
+        <div class="feat-desc">Every product in the marketplace passes compatibility checks. What we ship is what plugs in and runs.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-num">04 / INNOVATIVE</div>
+        <div class="feat-title">One checkout.</div>
+        <div class="feat-desc">Arm, gripper, camera, controls — mix any brands, buy them together, get one invoice and one support line.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MARKETPLACE / PRODUCTS ================= -->
+<section class="marketplace" id="marketplace">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Products · Catalogue 01 → 12</div>
+        <h2 class="section-title">Real hardware,<br><span class="accent">real prices.</span></h2>
+      </div>
+      <p class="section-note">Vetted robots, grippers and vision systems from the RBTX marketplace. Every item is compatibility-checked, CE-compliant and ships into India.</p>
+    </div>
+
+    <div class="market-filters" role="tablist" aria-label="Product categories">
+      <button class="market-chip is-active" type="button">All</button>
+      <button class="market-chip" type="button">Cobots</button>
+      <button class="market-chip" type="button">Delta Robots</button>
+      <button class="market-chip" type="button">Linear &amp; Gantries</button>
+      <button class="market-chip" type="button">End-effectors</button>
+      <button class="market-chip" type="button">Vision</button>
+    </div>
+
+    <div class="market-grid">
+      <!-- 01 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Cobot</span>
+          <span class="product-stock"><span class="pulse"></span>In stock</span>
+          <img src="https://a.storyblok.com/f/298593/4124b0f54f/3pe-tp_productpicture-removebg-preview.png" alt="Universal Robots UR3e cobot" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">Universal Robots</span>
+          <h3 class="product-title">UR3e · 6-Axis Cobot</h3>
+          <div class="product-specs">
+            <span class="spec">500 mm reach</span>
+            <span class="spec">3 kg payload</span>
+            <span class="spec">6 DOF</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 18,90,000</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Cobot</span>
+          <span class="product-stock"><span class="pulse"></span>In stock</span>
+          <img src="https://a.storyblok.com/f/298593/1080x1080/c28533ccdf/ur12e-4-photoroom.png" alt="Universal Robots UR5e cobot" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">Universal Robots</span>
+          <h3 class="product-title">UR5e · 6-Axis Cobot</h3>
+          <div class="product-specs">
+            <span class="spec">850 mm reach</span>
+            <span class="spec">5 kg payload</span>
+            <span class="spec">±0.03 mm</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 22,40,000</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Cobot</span>
+          <span class="product-stock"><span class="pulse"></span>In stock</span>
+          <img src="https://a.storyblok.com/f/298593/1072x1364/6683036a76/ur12e-1.png" alt="Universal Robots UR10e cobot" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">Universal Robots</span>
+          <h3 class="product-title">UR10e · 6-Axis Cobot</h3>
+          <div class="product-specs">
+            <span class="spec">1300 mm reach</span>
+            <span class="spec">12.5 kg payload</span>
+            <span class="spec">6 DOF</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 28,60,000</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Cobot</span>
+          <span class="product-stock"><span class="pulse"></span>Ships 3 w</span>
+          <img src="https://a.storyblok.com/f/298593/802a50007a/cr10a.png" alt="Dobot CR10A cobot" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">Dobot</span>
+          <h3 class="product-title">CR10A · IP68 Cobot</h3>
+          <div class="product-specs">
+            <span class="spec">1300 mm reach</span>
+            <span class="spec">10 kg payload</span>
+            <span class="spec">±0.03 mm</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 12,40,000</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Cobot</span>
+          <span class="product-stock"><span class="pulse"></span>In stock</span>
+          <img src="https://a.storyblok.com/f/298593/876ad9aca3/fr_robot_arm.png" alt="Fairino FR5 cobot" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">Fairino</span>
+          <h3 class="product-title">FR5 · Collaborative Robot</h3>
+          <div class="product-specs">
+            <span class="spec">922 mm reach</span>
+            <span class="spec">5 kg payload</span>
+            <span class="spec">6 DOF</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 8,90,000</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 06 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Cobot</span>
+          <span class="product-stock"><span class="pulse"></span>In stock</span>
+          <img src="https://a.storyblok.com/f/298593/3fcc048661/90.gif" alt="igus ReBeL cobot" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">igus®</span>
+          <h3 class="product-title">ReBeL · Low-cost Cobot</h3>
+          <div class="product-specs">
+            <span class="spec">664 mm reach</span>
+            <span class="spec">2 kg payload</span>
+            <span class="spec">6 DOF</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 4,97,000</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 07 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Delta</span>
+          <span class="product-stock"><span class="pulse"></span>In stock</span>
+          <img src="https://a.storyblok.com/f/298593/4f8ec658ba/delta_3_achs.png" alt="igus 3-axis Delta robot 360mm" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">igus®</span>
+          <h3 class="product-title">3-Axis Delta · Ø 360 mm</h3>
+          <div class="product-specs">
+            <span class="spec">60 picks/min</span>
+            <span class="spec">5 kg payload</span>
+            <span class="spec">±0.5 mm</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 5,80,000</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 08 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Delta</span>
+          <span class="product-stock"><span class="pulse"></span>Ships 2 w</span>
+          <img src="https://a.storyblok.com/f/298593/798128cb70/delta-1__1_.gif" alt="igus 3-axis Delta robot 660mm" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">igus®</span>
+          <h3 class="product-title">3-Axis Delta · Ø 660 mm</h3>
+          <div class="product-specs">
+            <span class="spec">Large workspace</span>
+            <span class="spec">5 kg payload</span>
+            <span class="spec">3 DOF</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 7,40,000</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 09 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Linear</span>
+          <span class="product-stock"><span class="pulse"></span>Configurable</span>
+          <img src="https://a.storyblok.com/f/298593/59c7a2b685/fg0002-portal_irc__2___2_.png" alt="igus drylin linear gantry" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">igus® drylin®</span>
+          <h3 class="product-title">DLE · Linear Module</h3>
+          <div class="product-specs">
+            <span class="spec">Strokes to 3 m</span>
+            <span class="spec">Lube-free</span>
+            <span class="spec">Belt or lead-screw</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 38,900</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 10 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Gripper</span>
+          <span class="product-stock"><span class="pulse"></span>In stock</span>
+          <svg viewBox="0 0 200 260"><use href="#icon-gripper"/></svg>
+          <img class="product-brand-logo" src="https://a.storyblok.com/f/298593/2f073374ef/zimgrp_logo_r_blue_srgb.png" alt="Zimmer Group" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">Zimmer Group</span>
+          <h3 class="product-title">GEP-2010 · Electric Parallel</h3>
+          <div class="product-specs">
+            <span class="spec">200 N force</span>
+            <span class="spec">10 mm/jaw</span>
+            <span class="spec">0.31 kg</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 64,500</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 11 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Gripper</span>
+          <span class="product-stock"><span class="pulse"></span>In stock</span>
+          <svg viewBox="0 0 200 260"><use href="#icon-gripper"/></svg>
+          <img class="product-brand-logo" src="https://a.storyblok.com/f/298593/20915305dd/schunk_typenschildlogo_rgb.png" alt="SCHUNK" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">SCHUNK</span>
+          <h3 class="product-title">EGP-40 · Electric 2-Finger</h3>
+          <div class="product-specs">
+            <span class="spec">140 N force</span>
+            <span class="spec">6 mm/jaw</span>
+            <span class="spec">Compact</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 58,900</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 12 -->
+      <article class="product">
+        <div class="product-media">
+          <span class="product-tag">Vision</span>
+          <span class="product-stock"><span class="pulse"></span>In stock</span>
+          <svg viewBox="0 0 200 260"><use href="#icon-camera"/></svg>
+          <img class="product-brand-logo" src="https://a.storyblok.com/f/298593/4e2d886f1f/robominds_logo_rgb-ai.png" alt="robominds" loading="lazy">
+        </div>
+        <div class="product-body">
+          <span class="product-brand">RoboBrain</span>
+          <h3 class="product-title">Vision AI · 2D Camera</h3>
+          <div class="product-specs">
+            <span class="spec">AI object ID</span>
+            <span class="spec">USB · GigE</span>
+            <span class="spec">No-code UI</span>
+          </div>
+          <div class="product-foot">
+            <div class="product-price"><span class="from">from</span>₹ 1,32,000</div>
+            <a href="#" class="product-cta">View <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <p class="market-footnote">
+      Indicative list pricing in INR · 400+ more components on the full marketplace · <a href="#expert">Talk to an RBTXpert</a>
+    </p>
+  </div>
+</section>
+
+<!-- ================= SHOWCASE / TEST AREA ================= -->
+<section class="showcase" id="test-area">
+  <div class="container">
+    <div class="showcase-tile">
+      <div class="showcase-inner">
+        <div>
+          <span class="card-status"><span class="pulse"></span>Live in Cologne · DE</span>
+          <h3 class="showcase-title">Test before<br>you <span class="accent">invest.</span></h3>
+          <div class="showcase-stats">
+            <div>
+              <div class="stat-num"><span class="accent">2 400</span>+</div>
+              <div class="stat-label">Projects validated</div>
+            </div>
+            <div>
+              <div class="stat-num">€0</div>
+              <div class="stat-label">Test-session cost</div>
+            </div>
+            <div>
+              <div class="stat-num">14<span style="font-size:22px; color:var(--on-purple-soft);"> d</span></div>
+              <div class="stat-label">Avg. to a quote</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:16px; color:var(--on-purple-soft); line-height:1.6; margin-bottom:28px; max-width:100%;">
+            Our live customer test area lets you validate your automation idea on the exact hardware you're considering — hands-on, with an RBTX engineer, at no cost.
+          </p>
+          <a href="#book" class="btn btn-light">Book a test session <span class="arrow">→</span></a>
+        </div>
+      </div>
+      <span class="shot-label top-right">FACILITY · COLOGNE / DE</span>
+      <span class="shot-label bot-left">SESSION · 2036</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RBTXPERT ================= -->
+<section class="expert" id="expert">
+  <div class="container">
+    <div class="expert-grid">
+      <div class="expert-visual">
+        <div class="expert-orb"></div>
+        <div class="expert-card c1">
+          <div class="ec-label">Engineer</div>
+          <div class="ec-text">"Looks like a 3-axis gantry with a vision check is the simplest fit — I'll draft a parts list."</div>
+          <div class="ec-meta">
+            <span>Mon · 09:42</span>
+            <span class="ec-chip">RBTXpert</span>
+          </div>
+        </div>
+        <div class="expert-card c2">
+          <div class="ec-label">Proposal</div>
+          <div class="ec-text">Pick-&amp;-place cell, 2 kg payload, 30 cpm. Est. <strong style="color:var(--orange)">€ 11 400</strong></div>
+          <div class="ec-meta">
+            <span>Delivered · free</span>
+            <span class="ec-chip">Day 3</span>
+          </div>
+        </div>
+        <div class="expert-card c3">
+          <div class="ec-label">Integrator match</div>
+          <div class="ec-text">3 certified partners near Köln · all confirmed capacity</div>
+          <div class="ec-meta">
+            <span>Intro sent</span>
+            <span class="ec-chip">Day 5</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow">Meet RBTXpert</div>
+        <h2 class="expert-title">
+          Free expert<br>
+          <span class="accent">guidance,</span><br>
+          <em>from idea to install.</em>
+        </h2>
+        <p class="expert-sub">
+          Speak with a robotics consultant at no cost. They'll scope the project, recommend the right components and — when you're ready — connect you with a certified integrator.
+        </p>
+        <ul class="expert-bullets">
+          <li>Project scoping in plain language, no quote required.</li>
+          <li>Component recommendations drawn from 400+ marketplace parts.</li>
+          <li>Warm intros to vetted integrators near your site.</li>
+        </ul>
+        <div style="display:flex; gap: 12px; flex-wrap: wrap;">
+          <a href="#chat" class="btn btn-purple">Start a chat <span class="arrow">→</span></a>
+          <a href="#consult" class="btn btn-ghost">Book a 30-min consult</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORDMARK ================= -->
+<div class="wordmark">
+  <div class="wordmark-text">RBTX</div>
+  <div class="wordmark-sub">Simple <span>·</span> Accessible <span>·</span> Reliable</div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer class="foot" id="company">
+  <div class="container">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a href="#" class="rbtx-logo on-dark">
+          <svg class="mark" aria-hidden="true"><use href="#rbtx-mark"/></svg>
+          <span>RBTX<span class="byline">by igus®</span></span>
+        </a>
+        <p>The marketplace for low-cost robotics. A project by igus®, engineered in Cologne, delivered worldwide.</p>
+        <a href="#newsletter" class="foot-cta">Subscribe to updates <span class="arrow">→</span></a>
+      </div>
+      <div class="foot-col">
+        <h4>Marketplace</h4>
+        <ul>
+          <li><a href="#">Cobots &amp; arms</a></li>
+          <li><a href="#">Linear motion</a></li>
+          <li><a href="#">Grippers</a></li>
+          <li><a href="#">Vision &amp; sensors</a></li>
+          <li><a href="#">Complete cells</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#">RBTXpert</a></li>
+          <li><a href="#">Test area</a></li>
+          <li><a href="#">Integrator network</a></li>
+          <li><a href="#">Financing</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About RBTX</a></li>
+          <li><a href="#">About igus®</a></li>
+          <li><a href="#">Partners</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help centre</a></li>
+          <li><a href="#">Shipping</a></li>
+          <li><a href="#">Warranty</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <div>© 2026 RBTX — a project by igus® GmbH. All rights reserved.</div>
+      <div style="display:flex; gap: 24px;">
+        <a href="#">Imprint</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function() {
+    const chipMap = {
+      'all': null,
+      'cobots': 'cobot',
+      'delta robots': 'delta',
+      'linear & gantries': 'linear',
+      'end-effectors': 'gripper',
+      'vision': 'vision'
+    };
+    document.querySelectorAll('.market-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.market-chip').forEach(c => c.classList.remove('is-active'));
+        chip.classList.add('is-active');
+        const key = chip.textContent.trim().toLowerCase();
+        const target = chipMap[key];
+        document.querySelectorAll('.product').forEach(p => {
+          const tag = p.querySelector('.product-tag').textContent.trim().toLowerCase();
+          p.style.display = (target === null || tag === target) ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
